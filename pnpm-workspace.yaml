@@ -1,3 +1,7 @@
 minimumReleaseAge: 4320
 allowBuilds:
   esbuild: true
+overrides:
+  # workbox-build 7.4.1 (latest) still pins glob@^11 (GHSA-3g3m-2fjr-6pw4, plus minimatch and
+  # cross-spawn advisories through it); glob 14 keeps the globSync API it uses. Build-time only.
+  'workbox-build>glob': '^14.0.6'
