@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useHoldBackgroundUpdates } from './appUpdate'
 import { InfoIcon } from './components/InfoIcon'
 import { InfoPanel } from './components/InfoPanel'
+import { UpdateToast } from './components/UpdateToast'
 import { WaveformVisualizer } from './components/WaveformVisualizer'
 import { useBpm } from './useBpm'
 import { useSettings } from './useSettings'
@@ -9,6 +11,8 @@ const hasKeyboard = window.matchMedia('(pointer: fine)').matches
 
 export default function App() {
   const { bpm, tapCount, registerTap, reset } = useBpm()
+  // People switch apps to note the tempo down, so it has to survive that.
+  useHoldBackgroundUpdates(tapCount > 0)
   const { settings, setSetting } = useSettings()
   const [panelOpen, setPanelOpen] = useState(false)
   const [pulsing, setPulsing] = useState(false)
@@ -112,6 +116,8 @@ export default function App() {
         <InfoIcon size={14} />
         <span className="hidden sm:inline">Info</span>
       </button>
+
+      <UpdateToast />
 
       {/* More panel overlay */}
       {panelOpen && (
