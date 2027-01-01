@@ -37,7 +37,7 @@ pnpm dev
 | `pnpm ci:lint` | Lint without writing changes (as in CI) |
 | `pnpm typecheck` | Run the TypeScript compiler |
 | `pnpm knip` | Find unused files, exports and dependencies |
-| `pnpm deploy` | Build and deploy to Cloudflare Pages |
+| `pnpm deploy` | Build and deploy to Cloudflare Workers |
 
 ## Project structure
 
@@ -57,7 +57,7 @@ See [CLAUDE.md](CLAUDE.md) for project conventions: use pnpm, Tailwind utility c
 
 ## Deployment
 
-A single `CI/CD` workflow (`.github/workflows/ci-cd.yml`) runs on pull requests and on pushes to `master`. Lint, tests and build run in parallel with the security checks (dependency audit and gitleaks). On `master`, once both pass, the built artifact is deployed to Cloudflare Pages.
+A single `CI/CD` workflow (`.github/workflows/ci-cd.yml`) runs on pull requests and on pushes to `master`. Lint, tests and build run in parallel with the security checks (dependency audit and gitleaks). On `master`, once both pass, the built artifact is deployed to Cloudflare Workers (`wrangler.jsonc`).
 
 ## License
 
