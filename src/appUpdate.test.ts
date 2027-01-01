@@ -137,6 +137,43 @@ describe('applyUpdatesInBackground', () => {
   })
 })
 
+describe('reloadAfterUpdate', () => {
+  const reload = vi.fn()
+  const doc = fakeDocument('visible')
+  let stop = () => {}
+
+  beforeEach(() => {
+    reload.mockClear()
+    vi.stubGlobal('document', doc)
+    stop = updates.applyUpdatesInBackground(doc)
+  })
+
+  afterEach(() => {
+    stop()
+    setVisibility(doc, 'visible')
+    vi.unstubAllGlobals()
+  })
+
+  it('reloads at once when this tab asked for the update', () => {
+    updates.offerUpdate(() => updates.reloadAfterUpdate(reload), doc)
+    setVisibility(doc, 'hidden')
+
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('keeps unsaved work when another tab applied the update', () => {
+    const release = updates.holdBackgroundUpdates()
+    updates.reloadAfterUpdate(reload)
+    setVisibility(doc, 'hidden')
+    expect(reload).not.toHaveBeenCalled()
+
+    setVisibility(doc, 'visible')
+    release()
+    setVisibility(doc, 'hidden')
+    expect(reload).toHaveBeenCalledOnce()
+  })
+})
+
 describe('reloadUncontrolledPage', () => {
   const reload = vi.fn()
 

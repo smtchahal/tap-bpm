@@ -9,6 +9,7 @@ export interface UpdateOffer {
 
 let offer: UpdateOffer | null = null
 let applyPending: (() => void) | null = null
+let requestedHere = false
 const holds = new Set<symbol>()
 const listeners = new Set<() => void>()
 
@@ -26,8 +27,11 @@ function applyIfHidden(doc: Document) {
  * update stays pending until the app is next in the background.
  */
 export function offerUpdate(apply: () => void, doc: Document = document) {
-  applyPending = apply
-  setOffer({ apply, dismiss: () => setOffer(null) })
+  applyPending = () => {
+    requestedHere = true
+    apply()
+  }
+  setOffer({ apply: applyPending, dismiss: () => setOffer(null) })
   applyIfHidden(doc)
 }
 
@@ -36,6 +40,15 @@ export function applyUpdatesInBackground(doc: Document = document) {
   const onVisibilityChange = () => applyIfHidden(doc)
   doc.addEventListener('visibilitychange', onVisibilityChange)
   return () => doc.removeEventListener('visibilitychange', onVisibilityChange)
+}
+
+/**
+ * A new version takes over every open tab at once. A tab that didn't ask for it may hold unsaved
+ * work, so it gets the usual offer instead of an immediate reload.
+ */
+export function reloadAfterUpdate(reload = () => window.location.reload()) {
+  if (requestedHere) reload()
+  else offerUpdate(reload)
 }
 
 /**
