@@ -7,6 +7,7 @@ import {
   applyUpdatesInBackground,
   checkForUpdates,
   offerUpdate,
+  reloadAfterUpdate,
   reloadUncontrolledPage,
 } from './appUpdate'
 
@@ -21,6 +22,7 @@ const updateServiceWorker = registerSW({
       reloadUncontrolledPage(registration)
       void updateServiceWorker()
     }),
+  onNeedReload: () => reloadAfterUpdate(),
   onRegisteredSW: (_url, registered) => {
     registration = registered
     if (registered) checkForUpdates(registered)
