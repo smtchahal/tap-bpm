@@ -8,8 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // Lets appUpdate.ts pick when to reload, so an update never lands mid-count.
+      registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         name: 'Tap to BPM',
         short_name: 'Tap to BPM',
